@@ -15,7 +15,7 @@ rm -rf out/package
 mkdir -p out/package
 PLUGIN_FOLDER=out/package/GCM-Launcher
 mkdir -p "$PLUGIN_FOLDER"
-cp -r dist main.py plugin.json package.json "$PLUGIN_FOLDER/"
+cp -r dist main.py plugin.json package.json LICENSE NOTICE "$PLUGIN_FOLDER/"
 cp -r py_modules "$PLUGIN_FOLDER/"
 find out/package -type d -name __pycache__ -prune -exec rm -rf {} +
 rm -f out/gcm-launcher.zip
