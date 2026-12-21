@@ -58,5 +58,5 @@ def test_sync_trainers_creates_clean_export_path(service) -> None:
     assert len(exported) == 1
     folder = Path(exported[0]["folder"])
     assert folder.parent == service.paths.export_dir
-    assert folder.name == "Marvels-Spider-Man-Remastered"
+    assert folder.name.startswith("Marvels-Spider-Man-Remastered-")
     assert (folder / "Trainer.exe").is_file()

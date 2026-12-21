@@ -60,6 +60,7 @@ cp -r gcm-launcher/* ~/homebrew/plugins/GCM-Launcher/
 
 ```text
 dist/index.js
+artwork/
 main.py
 py_modules/
 plugin.json
@@ -70,10 +71,23 @@ package.json
 
 1. 打开插件，点击**安装官方 GCM**，从 GitHub Releases 下载最新的便携版 ZIP。
 2. 选择一个 Proton 版本（优先检测 GE-Proton）。
-3. 点击**创建 Steam 快捷方式**，然后重启一次 Steam 或游戏模式。
+3. 点击**创建 Steam 快捷方式**。插件会同时给这个非 Steam 快捷方式添加竖封面、横封面、详情页背景、透明字标和图标，然后完整重启一次 Steam。旧快捷方式可以点**补齐 Steam 封面与图标**，不用删掉重加。已有图像不会被覆盖。
 4. 在 Steam 游戏库中启动 **Game Cheats Manager**。
 5. 在 GCM 内下载修改器，然后在 CheatDeck 中为游戏选择 `~/.local/share/gcm-launcher/prefix/.../GCM Trainers/` 下的 Trainer.exe。
+
+## 美术资产
+
+图片源文件在 `defaults/artwork/`，安装后位于 `artwork/`，离线应用，不访问外部图片服务。`promo.png` 用于宣传，不写入 Steam。需要重新导出时，可在有 CairoSVG 的 Python 环境执行 `python tools/build_artwork.py`。
 
 ## 许可证
 
 插件代码采用 GPL-3.0-or-later，与本仓库一致。随插件附带的 `py_modules/vdf` 采用 MIT 许可证（见 `py_modules/VDF-LICENSE`）。GCM 本体在使用时从上游下载，不随本插件分发。
+
+## v1.0.0 安装与升级
+
+从 GitHub Releases 获取插件 ZIP。Decky 的开发者设置中选择“从 ZIP 安装插件”，无需解压。升级前可留存原插件 ZIP；回退时用同名旧版 ZIP 覆盖插件，保留 GCM 和 Proton 数据。
+
+- 从旧版升级时，可点击一次当前 Proton 来更新启动脚本，再点「补齐 Steam 封面与图标」补齐空白项，不需重建快捷方式。在新增／移除快捷方式或补齐图像后，完全退出并重启 Steam。
+- 关闭 GCM 再检查更新。上游发布的 ZIP 必须能验证 SHA-256，验证或安装失败时保留旧安装；成功更换后上一版保存在 `gcm.previous` 下，独立 Proton 前缀不动。
+- 新的修改器导出存放在 `~/GCM-Trainers/名称-来源标识/`；已有旧路径不删除，若希望 CheatDeck 用新路径，需要重新选择一次。只在源目录恰好有一个非安装／卸载 EXE 时将导出副本命名为 `Trainer.exe`（不复制第二个 EXE）；多入口不会猜。已验证归插件管理且未手改的 rc.1 导出会在下次同步时原地去重，原始下载不变。用户自己改动的导出目录原样保留。
+- 手动实测：检查安装、重启后快捷方式、切换 Proton 后再次启动、离线单机导出识别。出现异常时记下系统渠道、Decky/Proton 版本和插件错误。不要使用联机游戏或反作弊绕过来验收。

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 import tempfile
 from pathlib import Path
 
@@ -22,9 +23,9 @@ unset LD_LIBRARY_PATH
 unset LD_PRELOAD
 unset STEAM_RUNTIME
 unset STEAM_COMPAT_CLIENT_INSTALL_PATH
-export STEAM_COMPAT_DATA_PATH="{prefix_dir}"
-export STEAM_COMPAT_CLIENT_INSTALL_PATH="{steam_root}"
-exec "{proton_root}/proton" run "{gcm_exe}"
+export STEAM_COMPAT_DATA_PATH={shlex.quote(prefix_dir)}
+export STEAM_COMPAT_CLIENT_INSTALL_PATH={shlex.quote(steam_root)}
+exec {shlex.quote(proton_root + "/proton")} run {shlex.quote(gcm_exe)}
 """
 
 

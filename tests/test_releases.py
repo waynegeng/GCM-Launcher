@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 import zipfile
@@ -25,6 +26,7 @@ def _make_server(tmp_path: Path):
                             {
                                 "name": "Game.Cheats.Manager.Portable.2.5.0.zip",
                                 "size": len(payload),
+                                "digest": "sha256:" + hashlib.sha256(payload).hexdigest(),
                                 "browser_download_url": f"http://127.0.0.1:{port}/portable.zip",
                             }
                         ],

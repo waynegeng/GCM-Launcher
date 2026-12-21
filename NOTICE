@@ -1,14 +1,18 @@
 Game Cheats Manager for SteamOS (GCM-Decky)
 ===========================================
 
-This project is an independent Linux/SteamOS development line based on the
-upstream project:
+GCM Launcher is an independent Decky plugin. It downloads the upstream
+Windows Portable release at runtime and runs it via Proton. The upstream
+application is not distributed in this plugin package.
+
+Upstream project:
 
     Game Cheats Manager
     Copyright (C) dyang886 and Game Cheats Manager contributors
     https://github.com/dyang886/Game-Cheats-Manager
 
-Baseline used for the Phase 1 porting plan:
+Historical reference used for the original Phase 1 porting plan (not an
+installer version pin):
 
     Repository:  https://github.com/dyang886/Game-Cheats-Manager
     Branch:      main

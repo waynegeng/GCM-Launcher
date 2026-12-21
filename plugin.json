@@ -6,6 +6,6 @@
   "publish": {
     "tags": ["gcm", "trainer", "proton", "launcher"],
     "description": "Install and launch the official Game Cheats Manager Windows build through Proton from your Steam library.",
-    "image": ""
+    "image": "https://raw.githubusercontent.com/waynegeng/GCM-Launcher/v1.0.0/defaults/artwork/promo.png"
   }
 }

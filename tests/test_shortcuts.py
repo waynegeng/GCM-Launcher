@@ -50,7 +50,7 @@ def test_ensure_and_remove_shortcut_preserves_foreign_entries(
         for entry in inner.values()
     )
 
-    assert remove_shortcut(paths, fake_steam_root, -55725736) is True
+    assert remove_shortcut(paths, fake_steam_root, -55725736, DEFAULT_LAUNCHER) is True
     data = read_shortcuts(config_dir)
     assert not any(entry.get("appid") == -55725736 for entry in data["shortcuts"].values())
     assert any(entry.get("appid") == -123 for entry in data["shortcuts"].values())

@@ -123,8 +123,11 @@ function Content() {
     const run = async (successMessage, failureMessage, operation) => {
         setBusy(true);
         try {
-            await operation();
-            toaster.toast({ title, body: successMessage });
+            const result = await operation();
+            toaster.toast({
+                title,
+                body: typeof successMessage === "function" ? successMessage(result) : successMessage,
+            });
         }
         catch (error) {
             toaster.toast({ title, body: errorMessage(failureMessage, error) });
@@ -137,13 +140,29 @@ function Content() {
     const installed = status?.installed ?? false;
     const shortcut = status?.shortcut ?? false;
     const hasProton = (status?.proton_options.length ?? 0) > 0;
-    return (SP_JSX.jsxs(DFL.PanelSection, { title: title, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx("div", { style: { color: "#b8b8b8", marginBottom: "8px" }, children: status
+    return (SP_JSX.jsxs(DFL.PanelSection, { title: title, children: [installed && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy, onClick: () => run((items) => {
+                        if (items.length === 0)
+                            return "没有找到可同步的修改器。";
+                        const warnings = items.filter((item) => item.warning);
+                        const ready = items.filter((item) => item.trainer).length;
+                        return warnings.length ? `可用 ${ready} 项，${warnings.length} 项需检查：${warnings[0].game}，${warnings[0].warning}`
+                            : `同步完成：${ready} 项可用。`;
+                    }, "同步修改器失败。", () => syncTrainers()), children: [SP_JSX.jsx(FaDownload, {}), " \u540C\u6B65\u4FEE\u6539\u5668"] }) })), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx("div", { style: { color: "#b8b8b8", marginBottom: "8px" }, children: status
                         ? installed
                             ? `已安装：${status.version || "版本未知"}`
                             : "尚未安装官方 GCM。"
                         : busy
                             ? "正在获取状态…"
-                            : "暂时无法获取状态。" }) }), !installed && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy || !hasProton, onClick: () => run("GCM 安装完成。", "安装 GCM 失败。", () => installGCM()), children: [SP_JSX.jsx(FaDownload, {}), " \u5B89\u88C5\u5B98\u65B9 GCM"] }) })), installed && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy, onClick: () => run("GCM 更新完成。", "检查并更新 GCM 失败。", () => updateGCM()), children: [SP_JSX.jsx(FaSyncAlt, {}), " \u68C0\u67E5\u5E76\u66F4\u65B0"] }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", disabled: busy || shortcut, onClick: () => run("Steam 快捷方式已创建。重启 Steam 后即可在游戏库中看到。", "创建 Steam 快捷方式失败。", () => createShortcut()), children: shortcut ? "Steam 快捷方式已存在" : "创建 Steam 快捷方式" }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy || !shortcut, onClick: () => run("Steam 快捷方式已移除。", "移除 Steam 快捷方式失败。", () => deleteShortcut()), children: [SP_JSX.jsx(FaTrash, {}), " \u79FB\u9664 Steam \u5FEB\u6377\u65B9\u5F0F"] }) })] })), SP_JSX.jsxs(DFL.PanelSection, { title: "Proton \u7248\u672C", children: [status?.proton_options.map((option) => (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy || status.proton_path === option.root, onClick: () => run(`已选择 ${option.display}。`, "选择 Proton 失败。", () => chooseProton(option.root)), children: [status.proton_path === option.root ? "✓ " : "", option.display] }) }, option.root))), !hasProton && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx("div", { style: { color: "#b8b8b8" }, children: "\u672A\u68C0\u6D4B\u5230\u5DF2\u5B89\u88C5\u7684 Proton\u3002" }) }))] }), installed && status && (SP_JSX.jsxs(DFL.PanelSection, { title: "\u4FEE\u6539\u5668\u540C\u6B65", children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs("div", { style: { color: "#b8b8b8" }, children: [SP_JSX.jsx("div", { children: "\u4FEE\u6539\u5668\u539F\u59CB\u76EE\u5F55" }), SP_JSX.jsx("div", { style: { overflowWrap: "anywhere" }, children: status.trainer_dir })] }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs("div", { style: { color: "#b8b8b8", overflowWrap: "anywhere" }, children: ["\u70B9\u51FB\u4E0B\u65B9\u6309\u94AE\uFF0C\u5C06\u4FEE\u6539\u5668\u540C\u6B65\u5230 ", status.export_dir, "\uFF0C\u518D\u5728 CheatDeck \u4E2D\u9009\u62E9\u5BF9\u5E94\u7684 Trainer.exe\u3002\u540C\u6B65\u540E\u7684\u6E38\u620F\u76EE\u5F55\u540D\u4E0D\u542B\u4E2D\u6587\u6216\u5355\u5F15\u53F7\uFF0C\u4FBF\u4E8E CheatDeck \u4F7F\u7528\u3002"] }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy, onClick: () => run("修改器同步完成。", "同步修改器失败。", () => syncTrainers()), children: [SP_JSX.jsx(FaDownload, {}), " \u540C\u6B65\u4FEE\u6539\u5668"] }) })] })), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy, onClick: () => refresh(), children: [SP_JSX.jsx(FaGamepad, {}), " \u5237\u65B0\u72B6\u6001"] }) })] }));
+                            : "暂时无法获取状态。" }) }), !installed && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy || !hasProton, onClick: () => run("GCM 安装完成。", "安装 GCM 失败。", () => installGCM()), children: [SP_JSX.jsx(FaDownload, {}), " \u5B89\u88C5\u5B98\u65B9 GCM"] }) })), installed && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy, onClick: () => run((result) => result.changed
+                                ? `GCM 已更新到 ${result.version}。`
+                                : `保留当前版本 ${result.version}，无需更新。`, "检查并更新 GCM 失败。", () => updateGCM()), children: [SP_JSX.jsx(FaSyncAlt, {}), " \u68C0\u67E5\u5E76\u66F4\u65B0"] }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", disabled: busy, onClick: () => run((result) => {
+                                const summary = shortcut
+                                    ? result.artwork_added.length ? "已补齐缺少的 Steam 图像。" : "没有需要补齐的 Steam 图像。"
+                                    : "Steam 快捷方式已创建。";
+                                if (result.artwork_warnings.length)
+                                    return `${summary} 部分图像未能添加。`;
+                                return summary + (result.restart_required ? "重启 Steam 后查看。" : "");
+                            }, shortcut ? "补齐 Steam 图像失败。" : "创建 Steam 快捷方式失败。", () => createShortcut()), children: shortcut ? "补齐 Steam 封面与图标" : "创建 Steam 快捷方式" }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy || !shortcut, onClick: () => run("Steam 快捷方式已移除。", "移除 Steam 快捷方式失败。", () => deleteShortcut()), children: [SP_JSX.jsx(FaTrash, {}), " \u79FB\u9664 Steam \u5FEB\u6377\u65B9\u5F0F"] }) })] })), SP_JSX.jsxs(DFL.PanelSection, { title: "Proton \u7248\u672C", children: [status?.proton_options.map((option) => (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy, onClick: () => run(`下次启动将使用 ${option.display}。`, "选择 Proton 失败。", () => chooseProton(option.root)), children: [status.proton_path === option.root ? "✓ " : "", option.display, status.proton_path === option.root ? "（点击重新应用）" : ""] }) }, option.root))), !hasProton && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx("div", { style: { color: "#b8b8b8" }, children: "\u672A\u68C0\u6D4B\u5230\u5DF2\u5B89\u88C5\u7684 Proton\u3002" }) }))] }), installed && status && (SP_JSX.jsxs(DFL.PanelSection, { title: "\u4FEE\u6539\u5668\u540C\u6B65", children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs("div", { style: { color: "#b8b8b8" }, children: [SP_JSX.jsx("div", { children: "\u4FEE\u6539\u5668\u539F\u59CB\u76EE\u5F55" }), SP_JSX.jsx("div", { style: { overflowWrap: "anywhere" }, children: status.trainer_dir })] }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs("div", { style: { color: "#b8b8b8", overflowWrap: "anywhere" }, children: ["\u540C\u6B65\u5230 ", status.export_dir, "\u3002\u53EA\u6709\u4E00\u4E2A\u660E\u786E\u5165\u53E3\u65F6\uFF0C\u5BFC\u51FA\u526F\u672C\u4F7F\u7528 Trainer.exe\uFF0C \u4E0D\u91CD\u590D\u4FDD\u7559\u539F\u540D\uFF1B\u9047\u5230\u591A\u4E2A EXE \u4E0D\u731C\u5165\u53E3\u3002\u65E7\u5BFC\u51FA\u548C\u624B\u5DE5\u4FEE\u6539\u8FC7\u7684\u76EE\u5F55\u4FDD\u6301\u539F\u6837\u3002"] }) })] })), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsxs(DFL.ButtonItem, { layout: "below", disabled: busy, onClick: () => refresh(), children: [SP_JSX.jsx(FaGamepad, {}), " \u5237\u65B0\u72B6\u6001"] }) })] }));
 }
 var index = definePlugin(() => {
     console.log("GCM Launcher frontend loaded");
@@ -159,4 +178,3 @@ var index = definePlugin(() => {
 });
 
 export { index as default };
-//# sourceMappingURL=index.js.map

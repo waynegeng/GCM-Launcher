@@ -1,6 +1,6 @@
 {
   "name": "gcm-launcher-decky",
-  "version": "0.1.2",
+  "version": "1.0.0",
   "repository": "https://github.com/waynegeng/GCM-Launcher",
   "description": "Decky plugin that installs and launches official Game Cheats Manager under Proton",
   "type": "module",

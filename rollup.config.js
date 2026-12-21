@@ -1,5 +1,8 @@
 import deckyPlugin from "@decky/rollup";
 
-export default deckyPlugin({
-  // Defaults are sufficient for this plugin.
-});
+const config = deckyPlugin();
+
+export default {
+  ...config,
+  output: { ...config.output, sourcemap: false },
+};

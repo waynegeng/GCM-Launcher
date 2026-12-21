@@ -64,6 +64,7 @@ The built plugin zip layout (for distribution) is:
 
 ```text
 dist/index.js
+artwork/
 main.py
 py_modules/
 plugin.json
@@ -75,13 +76,29 @@ package.json
 1. Open the plugin and click **Install official GCM** (downloads the latest
    Portable zip from GitHub Releases).
 2. Pick a Proton option (GE-Proton is detected first).
-3. Click **Create Steam shortcut**, then restart Steam/Gaming Mode once.
+3. Create the Steam shortcut in the plugin and restart Steam once. Bundled
+   portrait and landscape covers, a hero, a transparent logo and a shortcut
+   icon are applied offline to the active account. For an existing shortcut,
+   use the artwork fill button; custom images are not replaced.
 4. Launch **Game Cheats Manager** from the Steam library.
 5. Download trainers inside GCM, then in CheatDeck point a game at the
    Trainer.exe under `~/.local/share/gcm-launcher/prefix/.../GCM Trainers/`.
+
+## Artwork
+
+`defaults/artwork/promo.png` is for promotion and is not copied to Steam.
+To regenerate the artwork, run `python tools/build_artwork.py` with CairoSVG installed.
 
 ## License
 
 Plugin code: GPL-3.0-or-later (same as this repository). Vendored
 `py_modules/vdf` is MIT licensed (see `py_modules/VDF-LICENSE`). GCM itself is
 downloaded from upstream at runtime and is not distributed by this plugin.
+
+## Credits
+
+[Game Cheats Manager](https://github.com/dyang886/Game-Cheats-Manager) is
+copyright dyang886 and the Game Cheats Manager contributors. This plugin
+installs the original upstream Windows Portable release at runtime; it is
+not an official upstream distribution. Thanks to hanilbert for the original
+Chinese-interface contribution.

@@ -30,14 +30,19 @@ const errorMessage = (summary: string, error: unknown) =>
   `${summary}\n原始错误：${String(error)}`;
 
 const fetchStatus = callable<[], Status>("status");
-const installGCM = callable<[], { version: string; exe: string }>("install");
-const updateGCM = callable<[], { version: string; exe: string }>("update");
+const installGCM = callable<[], { version: string; exe: string; changed: boolean }>("install");
+const updateGCM = callable<[], { version: string; exe: string; changed: boolean }>("update");
 const chooseProton = callable<[root: string], { proton_path: string }>("set_proton");
-const createShortcut = callable<[], { appid: number; shortcuts_path: string; restart_required: boolean }>(
-  "ensure_shortcut"
-);
+type ShortcutResult = {
+  appid: number;
+  shortcuts_path: string;
+  restart_required: boolean;
+  artwork_added: string[];
+  artwork_warnings: string[];
+};
+const createShortcut = callable<[], ShortcutResult>("ensure_shortcut");
 const deleteShortcut = callable<[], { removed: boolean }>("remove_shortcut");
-const syncTrainers = callable<[], { game: string; trainer: string }[]>("sync_trainers");
+const syncTrainers = callable<[], { game: string; trainer: string; warning?: string }[]>("sync_trainers");
 
 function Content() {
   const [status, setStatus] = useState<Status | null>(null);
@@ -62,15 +67,18 @@ function Content() {
     refresh();
   }, []);
 
-  const run = async (
-    successMessage: string,
+  const run = async <T,>(
+    successMessage: string | ((value: T) => string),
     failureMessage: string,
-    operation: () => Promise<unknown>
+    operation: () => Promise<T>
   ) => {
     setBusy(true);
     try {
-      await operation();
-      toaster.toast({ title, body: successMessage });
+      const result = await operation();
+      toaster.toast({
+        title,
+        body: typeof successMessage === "function" ? successMessage(result) : successMessage,
+      });
     } catch (error) {
       toaster.toast({ title, body: errorMessage(failureMessage, error) });
     } finally {
@@ -85,6 +93,26 @@ function Content() {
 
   return (
     <PanelSection title={title}>
+      {installed && (
+        <PanelSectionRow>
+          <ButtonItem
+            layout="below"
+            disabled={busy}
+            onClick={() => run(
+              (items: Awaited<ReturnType<typeof syncTrainers>>) => {
+                if (items.length === 0) return "没有找到可同步的修改器。";
+                const warnings = items.filter((item) => item.warning);
+                const ready = items.filter((item) => item.trainer).length;
+                return warnings.length ? `可用 ${ready} 项，${warnings.length} 项需检查：${warnings[0].game}，${warnings[0].warning}`
+                  : `同步完成：${ready} 项可用。`;
+              },
+              "同步修改器失败。", () => syncTrainers()
+            )}
+          >
+            <FaDownload /> 同步修改器
+          </ButtonItem>
+        </PanelSectionRow>
+      )}
       <PanelSectionRow>
         <div style={{ color: "#b8b8b8", marginBottom: "8px" }}>
           {status
@@ -115,7 +143,13 @@ function Content() {
             <ButtonItem
               layout="below"
               disabled={busy}
-              onClick={() => run("GCM 更新完成。", "检查并更新 GCM 失败。", () => updateGCM())}
+              onClick={() => run(
+                (result: { changed: boolean; version: string }) => result.changed
+                  ? `GCM 已更新到 ${result.version}。`
+                  : `保留当前版本 ${result.version}，无需更新。`,
+                "检查并更新 GCM 失败。",
+                () => updateGCM()
+              )}
             >
               <FaSyncAlt /> 检查并更新
             </ButtonItem>
@@ -123,16 +157,22 @@ function Content() {
           <PanelSectionRow>
             <ButtonItem
               layout="below"
-              disabled={busy || shortcut}
+              disabled={busy}
               onClick={() =>
                 run(
-                  "Steam 快捷方式已创建。重启 Steam 后即可在游戏库中看到。",
-                  "创建 Steam 快捷方式失败。",
+                  (result: ShortcutResult) => {
+                    const summary = shortcut
+                      ? result.artwork_added.length ? "已补齐缺少的 Steam 图像。" : "没有需要补齐的 Steam 图像。"
+                      : "Steam 快捷方式已创建。";
+                    if (result.artwork_warnings.length) return `${summary} 部分图像未能添加。`;
+                    return summary + (result.restart_required ? "重启 Steam 后查看。" : "");
+                  },
+                  shortcut ? "补齐 Steam 图像失败。" : "创建 Steam 快捷方式失败。",
                   () => createShortcut()
                 )
               }
             >
-              {shortcut ? "Steam 快捷方式已存在" : "创建 Steam 快捷方式"}
+              {shortcut ? "补齐 Steam 封面与图标" : "创建 Steam 快捷方式"}
             </ButtonItem>
           </PanelSectionRow>
           <PanelSectionRow>
@@ -154,17 +194,17 @@ function Content() {
           <PanelSectionRow key={option.root}>
             <ButtonItem
               layout="below"
-              disabled={busy || status.proton_path === option.root}
+              disabled={busy}
               onClick={() =>
                 run(
-                  `已选择 ${option.display}。`,
+                  `下次启动将使用 ${option.display}。`,
                   "选择 Proton 失败。",
                   () => chooseProton(option.root)
                 )
               }
             >
               {status.proton_path === option.root ? "✓ " : ""}
-              {option.display}
+              {option.display}{status.proton_path === option.root ? "（点击重新应用）" : ""}
             </ButtonItem>
           </PanelSectionRow>
         ))}
@@ -185,18 +225,9 @@ function Content() {
           </PanelSectionRow>
           <PanelSectionRow>
             <div style={{ color: "#b8b8b8", overflowWrap: "anywhere" }}>
-              点击下方按钮，将修改器同步到 {status.export_dir}，再在 CheatDeck 中选择对应的
-              Trainer.exe。同步后的游戏目录名不含中文或单引号，便于 CheatDeck 使用。
+              同步到 {status.export_dir}。只有一个明确入口时，导出副本使用 Trainer.exe，
+              不重复保留原名；遇到多个 EXE 不猜入口。旧导出和手工修改过的目录保持原样。
             </div>
-          </PanelSectionRow>
-          <PanelSectionRow>
-            <ButtonItem
-              layout="below"
-              disabled={busy}
-              onClick={() => run("修改器同步完成。", "同步修改器失败。", () => syncTrainers())}
-            >
-              <FaDownload /> 同步修改器
-            </ButtonItem>
           </PanelSectionRow>
         </PanelSection>
       )}

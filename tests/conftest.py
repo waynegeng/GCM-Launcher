@@ -36,3 +36,8 @@ def fake_steam_root(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
     return root
+
+
+@pytest.fixture(autouse=True)
+def isolate_export_root(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("GCM_LAUNCHER_EXPORT_DIR", str(tmp_path / "exports"))

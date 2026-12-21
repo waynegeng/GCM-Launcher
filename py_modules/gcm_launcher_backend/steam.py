@@ -29,39 +29,26 @@ def _active_account_id(steam_root: Path) -> int | None:
 
             data = vdf.load(login_users.open(encoding="utf-8", errors="replace"))
         except Exception:  # noqa: BLE001
-            data = None
+            return None
         users = data.get("users", {}) if isinstance(data, dict) else {}
-        if users:
-            auto_login = [
-                (sid, info)
-                for sid, info in users.items()
-                if isinstance(info, dict) and str(info.get("AutoLogin")) == "1"
-            ]
-            candidates = auto_login or sorted(
-                users.items(),
-                key=lambda pair: int(pair[1].get("Timestamp", "0"))
-                if isinstance(pair[1], dict)
-                else 0,
-                reverse=True,
-            )
-            if candidates:
-                try:
-                    return int(candidates[0][0]) & 0xFFFFFFFF
-                except (TypeError, ValueError):
-                    pass
+        if isinstance(users, dict) and users:
+            valid = [(sid, info) for sid, info in users.items()
+                     if isinstance(sid, str) and sid.isdecimal() and isinstance(info, dict)]
+            recent = [(sid, info) for sid, info in valid if str(info.get("MostRecent")) == "1"]
+            if len(recent) == 1:
+                return int(recent[0][0]) & 0xFFFFFFFF
+            if len(valid) == 1 and len(users) == 1:
+                return int(valid[0][0]) & 0xFFFFFFFF
+            # AutoLogin and mtime are guesses, not confirmation of the desired account.
+            return None
 
     userdata = steam_root / "userdata"
     if userdata.is_dir():
-        account_dirs = sorted(
-            (item for item in userdata.iterdir() if item.is_dir()),
-            key=lambda item: item.stat().st_mtime,
-            reverse=True,
-        )
-        if account_dirs:
-            try:
-                return int(account_dirs[0].name)
-            except ValueError:
-                pass
+        account_dirs = [item for item in userdata.iterdir()
+                        if item.is_dir() and item.name.isascii() and item.name.isdecimal()
+                        and int(item.name) != 0]
+        if len(account_dirs) == 1:
+            return int(account_dirs[0].name)
     return None
 
 
