@@ -5,8 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-if [ ! -d dist ]; then
-  echo "dist/ missing; run 'pnpm run build' first" >&2
+if [ ! -s dist/index.js ] || ! cmp -s src/index.tsx dist/relink/app/index.tsx; then
+  echo "Frontend or relink sources missing or stale; run 'pnpm run build' first" >&2
   exit 1
 fi
 
