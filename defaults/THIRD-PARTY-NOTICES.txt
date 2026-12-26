@@ -1,0 +1,101 @@
+GCM Launcher 1.0.0 | Third-party notices and source information
+===============================================================
+
+Paths below are relative to the plugin directory in the ZIP. In the
+repository, this file, licenses/ and sources/ are under defaults/.
+GCM Launcher code is GPL-3.0-or-later (LICENSE), without warranty.
+https://github.com/waynegeng/GCM-Launcher
+Third-party materials retain the terms identified below.
+
+Decky Loader API
+----------------
+This plugin includes code from @decky/api 1.1.3 by the SteamDeckHomebrew
+Team. The library and its use are covered by the GNU Lesser General Public
+License version 2.1. The complete license is in licenses/LGPL-2.1.txt.
+The library is supplied WITHOUT ANY WARRANTY, including merchantability
+or fitness for a particular purpose. Modification for your own use and
+reverse engineering for debugging such modifications are permitted.
+https://github.com/SteamDeckHomebrew/loader-api/tree/d1b7f16070777a0ada939cbacd3606eeba0574f5
+
+The library source is unchanged. Rollup substitutes the plugin manifest,
+eliminates unused exports and combines the used code into dist/index.js.
+See the source and relinking instructions below.
+
+React Icons and embedded helpers
+--------------------------------
+react-icons 5.7.0 (IconBase, IconContext and generated React wrappers)
+Copyright 2018 kamijin_fanta <kamijin@live.jp>
+MIT permission notice and disclaimer in licenses/react-icons-MIT.txt.
+https://github.com/react-icons/react-icons/tree/87470d588c5624bf3e291f17527c3ecd1419c8ae
+Babel helper code in iconBase.mjs is credited separately under MIT.
+Copyright (c) 2014-present Sebastian McKenzie and other contributors
+See licenses/Babel-MIT.txt. No regenerator helper is used.
+https://github.com/babel/babel/tree/v7.29.7/packages/babel-helpers
+
+Font Awesome Free 5 solid icons
+-------------------------------
+Font Awesome Free 5.15.4 by @fontawesome - https://fontawesome.com
+Copyright Fonticons, Inc. | https://fontawesome.com/license/free
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode (including Section 5,
+disclaimer of warranties and limitation of liability).
+Original SVGs in sources/font-awesome/ and at:
+https://github.com/FortAwesome/Font-Awesome/tree/afecf2af5d897b763e5e8e28d46aad2f710ccad6/svgs/solid
+  gamepad.svg  -> FaGamepad          download.svg -> FaDownload
+  sync-alt.svg -> FaSyncAlt          trash.svg    -> FaTrash
+React Icons converted the SVGs to React component data. The plugin bundles
+the selected components as JavaScript. The path geometry is unchanged.
+No Font Awesome font is included. No endorsement is implied.
+
+Python components
+-----------------
+vdf 3.4, Copyright (c) 2015 Rossen Georgiev <rossen@rgp.io>
+MIT, including the permission notice and disclaimer in py_modules/VDF-LICENSE.
+https://pypi.org/project/vdf/3.4/ | source in py_modules/vdf/
+
+certifi 2026.7.22 and its Mozilla-derived CA bundle (cacert.pem)
+Mozilla Public License 2.0 | https://www.mozilla.org/MPL/2.0/
+See py_modules/CERTIFI-LICENSE. Source and certificate data are supplied
+unchanged under py_modules/certifi/.
+https://pypi.org/project/certifi/2026.7.22/
+
+External software
+-----------------
+Decky supplies its UI and the React runtime. Game Cheats Manager by
+dyang886 and contributors (https://github.com/dyang886/Game-Cheats-Manager)
+is downloaded separately. Proton, CheatDeck and trainer executables are
+not supplied here.
+
+Source and relinking
+--------------------
+Python sources and artwork accompany the plugin. dist/relink/ contains the
+frontend input, build files and @decky/api sources. sources/ includes the
+API compiler configuration and original icon inputs. The lockfile pins the
+remaining build inputs, including react-icons. Use Node.js, pnpm and a
+POSIX shell with network access for dependency installation. Starting at
+the extracted plugin root, work in a fresh temporary directory:
+
+  work=$(mktemp -d)
+  cp -R dist/relink/. "$work/"
+  cp package.json plugin.json "$work/"
+  cp sources/decky-api-tsconfig.json "$work/api/tsconfig.json"
+  cd "$work"
+  mv app src
+  mv api/source api/src
+  pnpm install --frozen-lockfile --ignore-scripts
+  pnpm run build
+
+Keep this directory separate from the installed plugin. To rebuild with a
+modified API, edit api/src/index.ts or supply compatible API sources there.
+Use the pinned TypeScript compiler in emit-only mode, then replace only the
+dependency link in this temporary checkout and rebuild:
+
+  pnpm exec tsc -p api/tsconfig.json --noCheck
+  test -L node_modules/@decky/api && unlink node_modules/@decky/api
+  ln -s ../../api node_modules/@decky/api
+  pnpm run build
+
+Use an isolated pnpm installation with the default symlink layout. Use
+the resulting dist/index.js in your test copy of the plugin. Keep these
+notices and sources with redistributions and identify any modifications.

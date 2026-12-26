@@ -64,7 +64,13 @@ The built plugin zip layout (for distribution) is:
 
 ```text
 dist/index.js
+dist/relink/
 artwork/
+LICENSE
+NOTICE
+THIRD-PARTY-NOTICES.txt
+licenses/
+sources/
 main.py
 py_modules/
 plugin.json
@@ -90,6 +96,8 @@ package.json
 To regenerate the artwork, run `python tools/build_artwork.py` with CairoSVG installed.
 
 ## License
+
+Keep the [third-party notices](defaults/THIRD-PARTY-NOTICES.txt), licenses and relinking sources with the package. The notices credit the Decky API, React Icons, Babel, Font Awesome icons and Python components.
 
 Plugin code: GPL-3.0-or-later (same as this repository). Vendored
 `py_modules/vdf` is MIT licensed (see `py_modules/VDF-LICENSE`). GCM itself is

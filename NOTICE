@@ -24,3 +24,8 @@ the terms of the GNU General Public License as published by the Free Software
 Foundation, version 3 of the License, or (at your option) any later version.
 See the LICENSE file for details.
 
+Third-party code and icons
+--------------------------
+See defaults/THIRD-PARTY-NOTICES.txt (THIRD-PARTY-NOTICES.txt in the ZIP)
+for @decky/api (LGPL 2.1), react-icons and Babel (MIT), Font Awesome Free 5
+by Fonticons, Inc. (CC BY 4.0), vdf and certifi, and for rebuild instructions.

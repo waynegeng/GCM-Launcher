@@ -60,7 +60,13 @@ cp -r gcm-launcher/* ~/homebrew/plugins/GCM-Launcher/
 
 ```text
 dist/index.js
+dist/relink/
 artwork/
+LICENSE
+NOTICE
+THIRD-PARTY-NOTICES.txt
+licenses/
+sources/
 main.py
 py_modules/
 plugin.json
@@ -80,6 +86,8 @@ package.json
 图片源文件在 `defaults/artwork/`，安装后位于 `artwork/`，离线应用，不访问外部图片服务。`promo.png` 用于宣传，不写入 Steam。需要重新导出时，可在有 CairoSVG 的 Python 环境执行 `python tools/build_artwork.py`。
 
 ## 许可证
+
+打包时请保留 [第三方声明](defaults/THIRD-PARTY-NOTICES.txt)、许可文本和重建所需的源文件。该说明列出了 Decky API、React Icons、Babel、Font Awesome 图标及 Python 组件的来源和许可。
 
 插件代码采用 GPL-3.0-or-later，与本仓库一致。随插件附带的 `py_modules/vdf` 采用 MIT 许可证（见 `py_modules/VDF-LICENSE`）。GCM 本体在使用时从上游下载，不随本插件分发。
 
